@@ -1,0 +1,8 @@
+import pandas as pd
+
+df = pd.read_csv('data/BindingDB_All.tsv', nrows=200, sep='\t')
+
+df = df[["Ligand SMILES", "BindingDB Target Chain Sequence 1", "IC50 (nM)"]]
+df = df.dropna()
+
+print(df)
