@@ -8,6 +8,7 @@ class Model(nn.Module):
     def __init__(self, input_size):
         super(Model, self).__init__()
 
+        #creating three layers
         self.network = nn.Sequential(
             nn.Linear(input_size, 512),
             nn.ReLU(),
