@@ -1,13 +1,13 @@
 from sklearn.preprocessing import StandardScaler
-from rdkit.Chem import rdMolDescriptors
+from rdkit.Chem import rdMolDescriptors, rdFingerprintGenerator
 from rdkit import Chem
 import numpy as np
 import pandas as pd
 
 class Preprocessor:
     def __init__(self):
-        self.scalar = StandardScaler()
-        self.protein_scalar = StandardScaler()
+        self.scaler = StandardScaler()
+        self.protein_scaler = StandardScaler()
 
     def smiles_to_fingerprint(self, smiles, n_bits=2048):
         """
@@ -24,8 +24,15 @@ class Preprocessor:
             mol = Chem.MolFromSmiles(smiles)
             if mol is None:
                 return np.zeros(n_bits)
-            fingerprint = rdMolDescriptors.GetMorganFingerprintAsBitVect(self, smiles, n_bits)
-            return np.array(fingerprint)
+            
+            gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=n_bits)
+
+            fingerprint = gen.GetFingerprint(mol)
+
+            arr = np.zeros((n_bits,), dtype=int)
+            Chem.DataStructs.ConvertToNumpyArray(fingerprint, arr)
+
+            return arr
         except:
             return np.zeros(n_bits)
     
@@ -55,10 +62,13 @@ class Preprocessor:
 
         return np.concatenate([composition, additional_features])
 
-    def preprocess_data(self, df):
+    def preprocess_data(self, df, fit_scaler=True):
         print("Cleaning data...")
         df = df[["Ligand SMILES", "BindingDB Target Chain Sequence 1", "IC50 (nM)"]]
+        df['IC50 (nM)'] = pd.to_numeric(df['IC50 (nM)'], errors='coerce')
+        df = df[df['IC50 (nM)'] > 0]
         df = df.dropna()
+        print(f"{len(df)} rows after cleaning")
 
         print("Loading drug features...")
         drug_features = []
@@ -73,13 +83,27 @@ class Preprocessor:
         protein_features = np.array(protein_features)
 
         #log tranformation
-        ic50_vals = pd.to_numeric(df['IC50 (nM)'], errors='coerce').values
+        
+        ic50_vals = df['IC50 (nM)'].values
         log_ic50_vals = np.log10(ic50_vals + 1)
 
-        drug_features_scaled = self.scalar.fit_transform(drug_features)
-        protein_features_scaled = self.protein_scalar.fit_transform(protein_features)
-
+        if fit_scaler == True:
+            drug_features_scaled = self.scaler.fit_transform(drug_features)
+            protein_features_scaled = self.protein_scaler.fit_transform(protein_features)
+        else:
+            drug_features_scaled = self.scaler.transform(drug_features)
+            protein_features_scaled = self.protein_scaler.transform(protein_features)
+        
         combined_features = np.concatenate([drug_features_scaled, protein_features_scaled], axis=1)
+        
+        # Check for NaN or infinite values
+        if np.any(np.isnan(combined_features)) or np.any(np.isinf(combined_features)):
+            print("Warning: NaN or infinite values detected in features!")
+            combined_features = np.nan_to_num(combined_features, nan=0.0, posinf=0.0, neginf=0.0)
+        
+        if np.any(np.isnan(log_ic50_vals)) or np.any(np.isinf(log_ic50_vals)):
+            print("Warning: NaN or infinite values detected in labels!")
+            log_ic50_vals = np.nan_to_num(log_ic50_vals, nan=0.0, posinf=0.0, neginf=0.0)
 
         return combined_features, log_ic50_vals
 
