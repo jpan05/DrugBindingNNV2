@@ -107,11 +107,4 @@ class Preprocessor:
 
         return combined_features, log_ic50_vals
 
-# df = pd.read_csv('data/BindingDB_All.tsv', nrows=1000, sep='\t')
-# preprocessor = Preprocessor()
-# preprocessor.preprocess_data(df)
-
-# combined, ic50 = preprocessor.preprocess_data(df)
-
-# print(combined)
 
