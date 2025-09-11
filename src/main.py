@@ -7,6 +7,9 @@ from model import Model
 from training import train_model, evaluate_model, plot_training_history
 
 def main():
+    """
+    Main entry point to the program. 
+    """
     print("Loading Data...")
 
     EPOCHS = 50
@@ -15,7 +18,7 @@ def main():
 
     preprocessor = Preprocessor()
 
-    #Training, validation, and evaluation splits
+    #training, validation, and evaluation splits
     df_train, df_temp = train_test_split(df, test_size=0.5, random_state=42)
     df_val, df_test = train_test_split(df_temp, test_size=0.5, random_state=42)
 
@@ -41,7 +44,7 @@ def main():
     val_loader = DataLoader(val_dataset, batch_size=batch_size)
     test_loader = DataLoader(test_dataset, batch_size=batch_size)
 
-    input_size = X_train.shape[1] #initial training shape
+    input_size = X_train.shape[1] 
     model = Model(input_size)
 
     #TRAIN MODEL

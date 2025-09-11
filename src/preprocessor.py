@@ -39,6 +39,12 @@ class Preprocessor:
     def protein_to_features(self, protein_seq):
         """
         Converts a protein sequence into a feature vector.
+
+        Args:
+            protein_seq (str): the protein sequence to be converted.
+
+        Returns:
+            np.ndarray: feature vector containing amino acid composition.
         """
 
         AMINO_ACIDS = 'ACDEFGHIKLMNPQRSTVWY'
@@ -63,6 +69,24 @@ class Preprocessor:
         return np.concatenate([composition, additional_features])
 
     def preprocess_data(self, df, fit_scaler=True):
+        """
+        Main data preprocessing method that cleans data, extracts features, and scales inputs.
+
+        Args:
+            df (pd.DataFrame): Raw BindingDB dataset containing ligand SMILES, protein sequences, 
+                                and IC50 binding affinity values.
+            fit_scaler (bool): If True, fits new scalers on the data. If False, uses 
+                          previously fitted scalers. Default True for training data, 
+                          False for test/validation data.
+        Returns:
+             tuple: A tuple containing:
+                - combined_features (np.ndarray): Scaled feature matrix combining molecular 
+                    fingerprints and protein features (shape: [n_samples, n_features])
+                - log_ic50_vals (np.ndarray): Log10-transformed IC50 values for regression targets
+
+        """
+
+
         print("Cleaning data...")
         df = df[["Ligand SMILES", "BindingDB Target Chain Sequence 1", "IC50 (nM)"]]
         df['IC50 (nM)'] = pd.to_numeric(df['IC50 (nM)'], errors='coerce')

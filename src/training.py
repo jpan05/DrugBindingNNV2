@@ -8,6 +8,21 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 def train_model(model, train_loader, val_loader, epochs=100, lr=0.005, device='cpu'):
+    """
+    Train the neural network model with early stopping and learning rate scheduling.
+    
+    Args:
+        model: PyTorch neural network model
+        train_loader: DataLoader for training data
+        val_loader: DataLoader for validation data
+        epochs (int): Maximum number of training epochs (default: 100)
+        lr (float): Learning rate (default: 0.005)
+        device (str): Device to train on ('cpu' or 'cuda')
+    
+    Returns:
+        tuple: (trained_model, train_losses, val_losses)
+    """
+
     model = model.to(device)
     criterion = nn.MSELoss()
     optimizer = optim.Adam(model.parameters(), lr=lr)
@@ -96,6 +111,18 @@ def train_model(model, train_loader, val_loader, epochs=100, lr=0.005, device='c
     return model, train_losses, val_losses
 
 def evaluate_model(model, test_loader, device='cpu'):
+    """
+    Evaluate the trained model on test data.
+    
+    Args:
+        model: Trained PyTorch model
+        test_loader: DataLoader for test data
+        device (str): Device to run evaluation on
+    
+    Returns:
+        tuple: (predictions, actual_labels, mse_score, r2_score)
+    """
+
     model.eval()
     predictions=[] 
     labels=[]
@@ -117,6 +144,13 @@ def evaluate_model(model, test_loader, device='cpu'):
     return predictions, labels, mse, r2
 
 def plot_training_history(train_losses, val_losses):
+    """
+    Plot training and validation loss curves.
+
+    Args:
+        train_losses (list): Training loss values per epoch
+        val_losses (list): Validation loss values per epoch
+    """
     plt.figure(figsize=(10,5))
     plt.subplot(1, 2, 1)
     plt.plot(train_losses, label='Training Loss')
